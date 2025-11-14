@@ -1,0 +1,18 @@
+version: "3"
+
+includes:
+  setup:
+    taskfile: ./installation-and-setup/Taskfile.yaml
+    dir: ./installation-and-setup
+  manifest:
+    taskfile: ./manifests/Taskfile.yaml
+    dir: ./manifests
+
+tasks:
+  install-python-venv:
+    cmds:
+      - python -m venv .venv
+      - .venv/bin/pip install --upgrade pip
+      - .venv/bin/pip install -r requirements.runtime.txt
+      - .venv/bin/pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - .venv/bin/python -c "import numpy, torch; print('numpy', numpy.__version__); print('torch', torch.__version__)"

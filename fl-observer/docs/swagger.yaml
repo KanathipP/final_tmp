@@ -1,0 +1,314 @@
+basePath: /api/v1
+definitions:
+  main.ClientListItem:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      last_seen_at:
+        type: string
+      partition_id:
+        type: integer
+      role:
+        type: string
+    type: object
+  main.Envelope:
+    type: object
+  main.NodeUsage:
+    properties:
+      alloc_cpu_m:
+        type: integer
+      alloc_mem_bytes:
+        type: integer
+      cpu_m:
+        description: used (จาก metrics-server)
+        type: integer
+      memory_bytes:
+        description: used (จาก metrics-server)
+        type: integer
+      node:
+        type: string
+    type: object
+  main.TestingGraphPoint:
+    properties:
+      accuracy:
+        type: number
+      batch_size:
+        type: integer
+      criterion:
+        type: string
+      server_round:
+        type: integer
+      test_loss:
+        type: number
+    type: object
+  main.TrainingGraphPoint:
+    properties:
+      accuracy:
+        type: number
+      epoch:
+        type: integer
+      epoch_elapsed_time:
+        type: number
+      train_loss:
+        type: number
+      trained_batch:
+        type: integer
+      val_loss:
+        type: number
+    type: object
+  main.TrainingGraphSummary:
+    properties:
+      batch_size:
+        type: integer
+      created_at:
+        type: string
+      graph_id:
+        type: integer
+      learning_rate:
+        type: number
+      num_epochs:
+        type: integer
+      optimizer:
+        type: string
+      server_round:
+        type: integer
+    type: object
+  main.TrainingListItem:
+    properties:
+      created_at:
+        type: string
+      fl_training_id:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 'POC service: pull training events from Kubernetes pod logs into Postgres
+    and expose them via HTTP.'
+  title: Federated Training Observer API
+  version: "0.1"
+paths:
+  /clients:
+    get:
+      parameters:
+      - description: FL training ID
+        in: query
+        name: fl_training_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.ClientListItem'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: List clients in a training
+      tags:
+      - clients
+  /health:
+    get:
+      responses:
+        "200":
+          description: ok
+          schema:
+            type: string
+      summary: Health check
+      tags:
+      - health
+  /ingest:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event envelope
+        in: body
+        name: event
+        required: true
+        schema:
+          $ref: '#/definitions/main.Envelope'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Ingest one training event manually (HTTP)
+      tags:
+      - ingest
+  /node-metrics:
+    get:
+      description: ดึง allocatable จาก Node.Status + used จาก metrics-server (ถ้ามี)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.NodeUsage'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+        "503":
+          description: Service Unavailable
+          schema:
+            type: string
+      summary: Node usage (CPU/Memory allocatable + used)
+      tags:
+      - metrics
+  /testing-graph:
+    get:
+      parameters:
+      - description: FL training ID
+        in: query
+        name: fl_training_id
+        required: true
+        type: string
+      - description: Partition ID
+        in: query
+        name: partition_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.TestingGraphPoint'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get testing graph points for one client across server rounds
+      tags:
+      - graphs
+  /training-graph:
+    get:
+      parameters:
+      - description: FL training ID
+        in: query
+        name: fl_training_id
+        required: true
+        type: string
+      - description: Partition ID
+        in: query
+        name: partition_id
+        required: true
+        type: integer
+      - description: Server round
+        in: query
+        name: server_round
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.TrainingGraphPoint'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Get training graph points for one client and server_round
+      tags:
+      - graphs
+  /training-graphs:
+    get:
+      parameters:
+      - description: FL training ID
+        in: query
+        name: fl_training_id
+        required: true
+        type: string
+      - description: Partition ID
+        in: query
+        name: partition_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.TrainingGraphSummary'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: List training graphs (server_rounds) for one client
+      tags:
+      - graphs
+  /trainings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/main.TrainingListItem'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: List federated trainings
+      tags:
+      - trainings
+swagger: "2.0"

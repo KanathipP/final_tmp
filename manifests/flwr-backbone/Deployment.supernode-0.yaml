@@ -1,0 +1,32 @@
+# supernode-0 for running client-0
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: supernode-0
+  namespace: flwr
+  labels:
+    name: supernode
+    component: supernode
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: supernode
+      component: supernode
+  template:
+    metadata:
+      labels:
+        name: supernode
+        component: supernode
+    spec:
+      containers:
+        - name: supernode
+          image: flwr/supernode:1.22.0
+          args:
+            - --insecure
+            - --superlink=superlink:9092
+            - --node-config=partition-id=0 num-partitions=2
+            - --clientappio-api-address=0.0.0.0:9094
+            - --isolation=process
+          ports:
+            - containerPort: 9094

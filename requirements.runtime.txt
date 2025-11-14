@@ -1,0 +1,8 @@
+# This file is for docker
+flwr[simulation]==1.22.0
+
+# Scientific / ML stack (not torch, we install that separately)
+numpy<=2.0.1
+scipy>=1.11.0
+scikit-learn>=1.4.0
+mne>=1.7.0

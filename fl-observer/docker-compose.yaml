@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16
+    container_name: fl-db
+    environment:
+      POSTGRES_USER: fluser
+      POSTGRES_PASSWORD: flpass
+      POSTGRES_DB: flobserver
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db_init.sql:/docker-entrypoint-initdb.d/db_init.sql:ro

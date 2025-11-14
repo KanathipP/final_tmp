@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: superexec-serverapp
+  namespace: flwr
+  labels:
+    name: superexec
+    component: serverapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: superexec
+      component: serverapp
+  template:
+    metadata:
+      labels:
+        name: superexec
+        component: serverapp
+    spec:
+      containers:
+        - name: superexec
+          image: kanathipz/my-superexec:v6
+          imagePullPolicy: IfNotPresent
+          command: ["flower-superexec"]
+          args:
+            - --insecure
+            - --plugin-type=serverapp
+            - --appio-api-address=superlink:9091

@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: superexec-clientapp-0
+  namespace: flwr
+  labels:
+    name: superexec
+    component: clientapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: superexec
+      component: clientapp
+  template:
+    metadata:
+      labels:
+        name: superexec
+        component: clientapp
+    spec:
+      containers:
+        - name: superexec
+          image: kanathipz/my-superexec:v6
+          imagePullPolicy: IfNotPresent
+          command: ["flower-superexec"]
+          args:
+            [
+              "--insecure",
+              "--plugin-type=clientapp",
+              "--appio-api-address=supernode-0:9094",
+            ]
+          env:
+            - { name: DATA_DIR, value: /data }
+          volumeMounts:
+            - name: data-1
+              mountPath: /data/1
+              readOnly: true
+      volumes:
+        - name: data-1
+          persistentVolumeClaim:
+            claimName: data-1-pvc
