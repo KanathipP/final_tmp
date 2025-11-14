@@ -27,7 +27,7 @@ spec:
             [
               "--insecure",
               "--plugin-type=clientapp",
-              "--appio-api-address=supernode-0:9095",
+              "--appio-api-address=supernode-1:9095",
             ]
           env:
             - { name: DATA_DIR, value: /data }
